@@ -95,7 +95,8 @@ public class Main{
 				}
 			}
 			printBoard(board);		
-		}	
+		}
+		in.close();
 	}
 	
 	public static void printBoard(String[][] board){
@@ -157,6 +158,11 @@ public class Main{
 					else{
 						return false;
 					}
+				case "R":
+					if(rookMoves(board, move, moveBefore, player))
+						return true;
+					else
+						return false;
 				default:
 					return false;
 			}
@@ -271,5 +277,61 @@ public class Main{
 				return false;
 			}
 		}
+	}
+
+	//Rook
+	public static boolean rookMoves(String[][] board,int[] move,int[] moveBefore,String player){
+		//upper side
+		for(int i=moveBefore[1];i<8;i++){
+			if(board[i][move[0]].equals("  ")){
+				if(move[1]==i)
+					return true;
+			}
+			else{
+				if(move[1]==i && !board[i][move[0]].contains(player)){
+					return true;
+				}
+			}
+		}
+		//lowerside
+		for(int i=moveBefore[1];i>=0;i--){
+			if(board[i][move[0]].equals("  ")){
+				if(move[1]==i)
+					return true;
+			}
+			else{
+				if(move[1]==i && !board[i][move[0]].contains(player)){
+					return true;
+				}
+			}
+		}
+
+		//Right side
+		for(int i=moveBefore[0];i<8;i++){
+			if(board[move[1]][i].equals("  ")){
+				if(move[0]==i)
+					return true;
+			}
+			else{
+				if(move[0]==i && !board[move[1]][i].contains(player)){
+					return true;
+				}
+			}
+		}
+
+		//left side
+		for(int i=moveBefore[0];i>=0;i--){
+			if(board[move[1]][i].equals("  ")){
+				if(move[0]==i)
+					return true;
+			}
+			else{
+				if(move[0]==i && !board[move[1]][i].contains(player)){
+					return true;
+				}
+			}
+		}
+
+		return false;
 	}
 }
