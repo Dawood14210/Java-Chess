@@ -1,0 +1,275 @@
+import java.util.*;
+
+public class Main{
+	public static void main(String[] args){
+		Scanner in=new Scanner(System.in);
+		String[][] board={{"R1","H1","B1","Q1","K1","B1","H1","R1"},{"  ","P1","P1","P1","P1","P1","P1","P1"},{"  ","  ","  ","  ","  ","  ","  ","  "},{"P1","  ","  ","  ","  ","  ","  ","  "},{"  ","P2","  ","  ","  ","  ","  ","  "},{"  ","  ","  ","  ","  ","  ","  ","  "},{"P2","  ","P2","P2","P2","P2","P2","P2"},{"R2","H2","B2","Q2","K2","B2","H2","R2"}};
+		printBoard(board);
+
+		String selectedPiece="";
+
+		while (true) {
+			boolean exitLoopPlayer1=false;
+			boolean exitLoopPlayer2=false;
+			System.out.println("Q to quit");
+			String quit=in.nextLine();
+			if(quit.equals("Q"))
+				break;
+			while (!exitLoopPlayer1){
+				int[] player1MoveBefore;
+				int[] player1MoveAfter;
+				//Selecting piece to move
+				while(true){
+					System.out.print("Select Piece to Move Player1: ");
+					String player1Before=in.next();
+					if(isMoveValidBefore(player1Before, board,"1")){
+						player1MoveBefore=moveInterpretor(player1Before);
+						if(board[player1MoveBefore[1]][player1MoveBefore[0]].equals("  "))
+							System.out.println("There is no piece here");
+						else{
+							selectedPiece=board[player1MoveBefore[1]][player1MoveBefore[0]];
+							board[player1MoveBefore[1]][player1MoveBefore[0]]="  ";
+							break;
+						}
+					}
+					else
+						System.out.println("Invalid Move");
+				}
+				//Where to move the piece
+				while (true) {
+					System.out.print("Enter Move Player1(-99 to select piece again):");
+					String player1After=in.next();
+					if(player1After.equals("-99")){
+						board[player1MoveBefore[1]][player1MoveBefore[0]]=selectedPiece;
+						break;
+					}
+					if(isMoveValidAfter(player1After, board,"1",player1MoveBefore,selectedPiece)){
+						player1MoveAfter=moveInterpretor(player1After);
+						board[player1MoveAfter[1]][player1MoveAfter[0]]=selectedPiece;
+						selectedPiece="";
+						exitLoopPlayer1=true;
+						break;
+					}
+					else
+						System.out.println("Invalid Move");
+				}
+			}
+			printBoard(board);
+			while (!exitLoopPlayer2){
+				int[] player2MoveBefore;
+				int[] player2MoveAfter;
+				//Selecting piece to move
+				while(true){
+					System.out.print("Select Piece to Move Player2: ");
+					String player2Before=in.next();
+					if(isMoveValidBefore(player2Before, board,"2")){
+						player2MoveBefore=moveInterpretor(player2Before);
+						if(board[player2MoveBefore[1]][player2MoveBefore[0]].equals("  "))
+							System.out.println("There is no piece here");
+						else{
+							selectedPiece=board[player2MoveBefore[1]][player2MoveBefore[0]];
+							board[player2MoveBefore[1]][player2MoveBefore[0]]="  ";
+							break;
+						}
+					}
+					else
+						System.out.println("Invalid Move");
+				}
+				//Where to move the piece
+				while (true) {
+					System.out.print("Enter Move Player2(-99 to select piece again):");
+					String player2After=in.next();
+					if(player2After.equals("-99")){
+						board[player2MoveBefore[1]][player2MoveBefore[0]]=selectedPiece;
+						break;
+					}
+					if(isMoveValidAfter(player2After, board,"2",player2MoveBefore,selectedPiece)){
+						player2MoveAfter=moveInterpretor(player2After);
+						board[player2MoveAfter[1]][player2MoveAfter[0]]=selectedPiece;
+						selectedPiece="";
+						exitLoopPlayer2=true;
+						break;
+					}
+					else
+						System.out.println("Invalid Move");
+				}
+			}
+			printBoard(board);		
+		}	
+	}
+	
+	public static void printBoard(String[][] board){
+		int count=0;
+		int ch=97;
+		System.out.print(" ");
+		for(int i=0;i<8;i++){
+			System.out.printf("   %c ",(char)ch);
+			ch++;
+		}
+		System.out.println();
+		for(int i=0;i<16;i++){	
+			if(i%2==0){
+				System.out.print(" +----+----+----+----+----+----+----+----+");
+			}
+			else{
+				System.out.print(i/2+1);
+				for(int j=0;j<8;j++){
+					System.out.print("| "+board[count][j]+" ");
+				}
+				count++;
+				System.out.print("|");
+			}
+			System.out.println();
+		}
+		System.out.println(" +----+----+----+----+----+----+----+----+");
+	}
+	public static boolean isMoveValidBefore(String moveString,String[][] board,String player){
+		if(moveString.length()!=2){
+			return false;
+		}
+		int[] move=moveInterpretor(moveString);
+		
+		if(!board[move[1]][move[0]].contains(player) && !board[move[1]][move[0]].equals("  ")){
+			System.out.println("Choose Your Own Piece!!!");
+			return false;
+		}
+		if(move[1]>=0 && move[1]<=7 && move[0]>=0 && move[0]<=7)
+			return true;
+		else
+			return false;
+		
+	}
+
+	public static boolean isMoveValidAfter(String moveString,String[][] board,String player,int[] moveBefore, String selectedPiece){
+		if(moveString.length()!=2){
+			return false;
+		}
+		int[] move=moveInterpretor(moveString);
+		if(board[move[1]][move[0]].contains(player)){
+			return false;
+		}
+		if(move[1]>=0 && move[1]<=7 && move[0]>=0 && move[0]<=7){
+			selectedPiece=""+selectedPiece.charAt(0);
+			switch (selectedPiece) {
+				case "P":
+					if(pawnMoves(board, move,moveBefore,player))
+						return true;
+					else{
+						return false;
+					}
+				default:
+					return false;
+			}
+		}
+		else
+			return false;
+		
+	}
+	//Translate move to its x and y values(a1={0,0})
+	public static int[] moveInterpretor(String moveString){
+		int move[]=new int[2];
+		String[] parts=moveString.split("");
+		move[1]=Integer.valueOf(parts[1])-1;
+		switch (parts[0]) {
+			case "a":
+				move[0]=0;
+				break;
+			case "b":
+				move[0]=1;
+				break;
+			case "c":
+				move[0]=2;
+				break;
+			case "d":
+				move[0]=3;
+				break;
+			case "e":
+				move[0]=4;
+				break;
+			case "f":
+				move[0]=5;
+				break;
+			case "g":
+				move[0]=6;
+				break;
+			case "h":
+				move[0]=7;
+				break;
+			default:
+				move[0]=-99;
+				break;
+		}
+		return move;
+	}
+
+	//pawn
+	public static boolean pawnMoves(String[][] board,int[] move,int[] moveBefore,String player){
+		int moveSpaces=1;
+		if(player=="1"){
+			for(int i=0;i<8;i++){
+				if(moveBefore[0]==i && moveBefore[1]==1){
+					moveSpaces=2;
+					break;
+				}
+			}
+			if(move[1]<=moveBefore[1]+moveSpaces && move[1]>moveBefore[1]){
+				if(move[0]==moveBefore[0]){
+					if(board[move[1]][move[0]].equals("  ") && board[moveBefore[1]+1][moveBefore[0]].equals("  "))
+						return true;
+					else
+						return false;
+				}
+				else{
+					if(move[1]==moveBefore[1]+1){
+						if(moveBefore[0]!=7 && !board[moveBefore[1]+1][moveBefore[0]+1].equals("  ") && !board[moveBefore[1]+1][moveBefore[0]+1].contains(player)){
+						return true;
+						}
+						else if(moveBefore[0]!=0 && !board[moveBefore[1]+1][moveBefore[0]-1].equals("  ") && !board[moveBefore[1]+1][moveBefore[0]-1].contains(player)){
+							return true;
+						}
+						else
+							return false;
+					}
+					else
+						return false;
+				}
+			}
+			else{
+				return false;
+			}
+		}
+		else{
+			for(int i=0;i<8;i++){
+				if(moveBefore[0]==i && moveBefore[1]==6){
+					moveSpaces=2;
+					break;
+				}
+			}
+			if(move[1]>=moveBefore[1]-moveSpaces && move[1]<moveBefore[1]){
+				if(move[0]==moveBefore[0]){
+					if(board[move[1]][move[0]].equals("  ") && board[moveBefore[1]-1][moveBefore[0]].equals("  "))
+						return true;
+					else
+						return false;
+				}
+				else{
+					if(move[1]==moveBefore[1]-1){
+						if(moveBefore[0]!=7 && !board[moveBefore[1]-1][moveBefore[0]+1].equals("  ") && !board[moveBefore[1]-1][moveBefore[0]+1].contains(player)){
+						return true;
+						}
+						else if(moveBefore[0]!=0 && !board[moveBefore[1]-1][moveBefore[0]-1].equals("  ") && !board[moveBefore[1]-1][moveBefore[0]-1].contains(player)){
+							return true;
+						}
+						else
+							return false;
+					}
+					else
+						return false;
+				}
+			}
+			else{
+				return false;
+			}
+		}
+	}
+}
