@@ -6,8 +6,8 @@ public class Main{
 		String[][] board={{"R1","H1","B1","Q1","K1","B1","H1","R1"},
 						  {"P1","P1","P1","P1","P1","P1","P1","P1"},
 						  {"  ","  ","  ","  ","  ","  ","  ","  "},
-						  {"  ","  ","  ","  ","  ","  ","  ","  "},
-						  {"  ","  ","  ","  ","Q1","  ","  ","  "},
+						  {"  ","  ","  ","  ","H1","  ","  ","  "},
+						  {"  ","H2","  ","  ","  ","  ","  ","  "},
 						  {"  ","  ","  ","  ","  ","  ","  ","  "},
 						  {"P2","P2","P2","P2","P2","P2","P2","P2"},
 						  {"R2","H2","B2","Q2","K2","B2","H2","R2"}};
@@ -153,7 +153,7 @@ public class Main{
 			return false;
 		}
 		int[] move=moveInterpretor(moveString);
-		if(board[move[1]][move[0]].contains(player)){
+		if(board[move[1]][move[0]].contains(player) || board[move[1]][move[0]].contains("K")){
 			return false;
 		}
 		if(move[1]>=0 && move[1]<=7 && move[0]>=0 && move[0]<=7){
@@ -169,6 +169,8 @@ public class Main{
 					return kingMoves(board, move, moveBefore, player);
 				case "Q":
 					return queenMoves(board, move, moveBefore, player);
+				case "H":
+					return knightMoves(board, move, moveBefore, player);
 				default:
 					return false;
 			}
@@ -427,6 +429,29 @@ public class Main{
 			System.out.println(-3);
 			return true;
 		}
+
+		return false;
+	}
+	//Knight moves
+	public static boolean knightMoves(String[][] board,int[] move,int[] moveBefore,String player){
+		if(board[move[1]][move[0]].contains(player))
+			return false;
+		if(move[1]==moveBefore[1]+2 && move[0]==moveBefore[0]+1)
+			return true;
+		else if(move[1]==moveBefore[1]+2 && move[0]==moveBefore[0]-1)
+			return true;
+		else if(move[1]==moveBefore[1]-2 && move[0]==moveBefore[0]+1)
+			return true;
+		else if(move[1]==moveBefore[1]-2 && move[0]==moveBefore[0]-1)
+			return true;
+		else if(move[1]==moveBefore[1]+1 && move[0]==moveBefore[0]+2)
+			return true;
+		else if(move[1]==moveBefore[1]-1 && move[0]==moveBefore[0]+2)
+			return true;
+		else if(move[1]==moveBefore[1]+1 && move[0]==moveBefore[0]-2)
+			return true;
+		else if(move[1]==moveBefore[1]-1 && move[0]==moveBefore[0]-2)
+			return true;
 
 		return false;
 	}
