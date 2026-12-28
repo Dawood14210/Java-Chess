@@ -3,7 +3,14 @@ import java.util.*;
 public class Main{
 	public static void main(String[] args){
 		Scanner in=new Scanner(System.in);
-		String[][] board={{"R1","H1","B1","Q1","K1","B1","H1","R1"},{"P1","P1","P1","P1","P1","P1","P1","P1"},{"  ","  ","  ","  ","  ","  ","  ","  "},{"  ","  ","  ","  ","  ","  ","  ","  "},{"  ","  ","  ","  ","  ","  ","  ","  "},{"  ","  ","  ","  ","  ","  ","  ","  "},{"P2","P2","P2","P2","P2","P2","P2","P2"},{"R2","H2","B2","Q2","K2","B2","H2","R2"}};
+		String[][] board={{"R1","H1","  ","Q1","K1","B1","H1","R1"},
+						  {"P1","P1","P1","  ","P1","P1","P1","P1"},
+						  {"  ","  ","  ","  ","  ","  ","  ","  "},
+						  {"  ","  ","  ","P1","  ","  ","  ","  "},
+						  {"  ","  ","  ","  ","  ","  ","  ","  "},
+						  {"  ","  ","  ","  ","  ","  ","  ","B1"},
+						  {"P2","P2","P2","P2","P2","P2","P2","P2"},
+						  {"R2","H2","B2","Q2","K2","B2","H2","R2"}};
 		printBoard(board);
 
 		String selectedPiece="";
@@ -153,16 +160,11 @@ public class Main{
 			selectedPiece=""+selectedPiece.charAt(0);
 			switch (selectedPiece) {
 				case "P":
-					if(pawnMoves(board, move,moveBefore,player))
-						return true;
-					else{
-						return false;
-					}
+					return pawnMoves(board, move,moveBefore,player);
 				case "R":
-					if(rookMoves(board, move, moveBefore, player))
-						return true;
-					else
-						return false;
+					return rookMoves(board, move, moveBefore, player);
+				case "B":
+					return bishopMoves(board, move, moveBefore, player);
 				default:
 					return false;
 			}
@@ -332,6 +334,69 @@ public class Main{
 			}
 		}
 
+		return false;
+	}
+
+	//bishop
+	public static boolean bishopMoves(String[][] board,int[] move,int[] moveBefore,String player){
+		//lower right side
+		for(int i=0;i<8;i++){
+			if(moveBefore[0]+i<8 && moveBefore[1]+i<8){
+				if(board[moveBefore[1]+i][moveBefore[0]+i].equals("  ")){
+					if(move[1]==moveBefore[1]+i && move[0]==moveBefore[0]+i)
+						return true;
+				}
+				else{
+					if(move[1]==moveBefore[1]+i && move[0]==moveBefore[0]+i && !board[i][move[0]].contains(player)){
+						return true;
+					}
+				}
+			}
+		}
+		//lower left side
+		for(int i=0;i<8;i++){
+			if(moveBefore[0]+i<8 && moveBefore[1]-i>=0){
+				if(board[moveBefore[1]+i][moveBefore[0]-i].equals("  ")){
+					if(move[1]==moveBefore[1]+i && move[0]==moveBefore[0]-i)
+						return true;
+				}
+				else{
+					if(move[1]==moveBefore[1]+i && move[0]==moveBefore[0]-i && !board[i][move[0]].contains(player)){
+						return true;
+					}
+				}
+			}
+		}
+		//Top right side
+		if(moveBefore[0]!=7)
+			for(int i=0;i<8;i++){
+				if(moveBefore[0]-i>=0 && moveBefore[1]+i<8){
+					if(board[moveBefore[1]-i][moveBefore[0]+i].equals("  ")){
+						if(move[1]==moveBefore[1]-i && move[0]==moveBefore[0]+i)
+							return true;
+					}
+					else{
+						if(move[1]==moveBefore[1]-i && move[0]==moveBefore[0]+i && !board[i][move[0]].contains(player)){
+							return true;
+						}
+					}
+				}
+			}
+		//Top left side
+		if(moveBefore[0]!=0)
+			for(int i=0;i<8;i++){
+				if(moveBefore[0]-i>=0 && moveBefore[1]-i>=0){
+					if(board[moveBefore[1]-i][moveBefore[0]-i].equals("  ")){
+						if(move[1]==moveBefore[1]-i && move[0]==moveBefore[0]-i)
+							return true;
+					}
+					else{
+						if(move[1]==moveBefore[1]-i && move[0]==moveBefore[0]-i && !board[i][move[0]].contains(player)){
+							return true;
+						}
+					}
+				}
+			}
 		return false;
 	}
 }
