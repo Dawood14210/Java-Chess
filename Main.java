@@ -1,3 +1,4 @@
+import java.lang.classfile.PseudoInstruction;
 import java.util.*;
 
 public class Main{
@@ -6,16 +7,18 @@ public class Main{
 		String[][] board={{"R1","H1","B1","Q1","K1","B1","H1","R1"},
 						  {"P1","P1","P1","P1","P1","P1","P1","P1"},
 						  {"  ","  ","  ","  ","  ","  ","  ","  "},
-						  {"  ","  ","  ","  ","H1","  ","  ","  "},
-						  {"  ","H2","  ","  ","  ","  ","  ","  "},
+						  {"  ","  ","  ","  ","  ","  ","  ","  "},
+						  {"  ","  ","  ","  ","K2","  ","  ","  "},
 						  {"  ","  ","  ","  ","  ","  ","  ","  "},
 						  {"P2","P2","P2","P2","P2","P2","P2","P2"},
-						  {"R2","H2","B2","Q2","K2","B2","H2","R2"}};
+						  {"R2","H2","B2","Q2","  ","B2","H2","R2"}};
 		printBoard(board);
 
 		String selectedPiece="";
 
 		while (true) {
+			if(isInCheck(board, "1"))
+				System.out.println("Incheck");
 			boolean exitLoopPlayer1=false;
 			boolean exitLoopPlayer2=false;
 			System.out.println("Q to quit");
@@ -453,6 +456,85 @@ public class Main{
 		else if(move[1]==moveBefore[1]-1 && move[0]==moveBefore[0]-2)
 			return true;
 
+		return false;
+	}
+	//pawn Check
+	public static boolean pawnCheck(String[][] board,int[] position,String player){
+		int playerSign=-1;
+		if(player=="1")
+			playerSign=1;
+		System.out.println(Arrays.toString(position));
+		if(position[1]!=0 && position[1]!=7 && (board[position[0]+playerSign][position[1]+playerSign].contains("K") || board[position[0]+playerSign][position[1]-playerSign].contains("K")))
+			return true;
+		else if(position[1]==0 && playerSign==1 && board[position[0]+1][position[1]+1].contains("K"))
+			return true;
+		else if(position[1]==0 && playerSign==-1 && board[position[0]-1][position[1]+1].contains("K"))
+			return true;
+		else if(position[1]==7 && playerSign==1 && board[position[0]+1][position[1]-1].contains("K"))
+			return true;
+		else if(position[1]==7 && playerSign==-1 && board[position[0]-1][position[1]-1].contains("K"))
+			return true;
+		else
+			return false;
+	}
+	//rook Check
+	public static boolean rookCheck(String[][] board,int[] position,String player){
+		//bottom
+		for(int i=position[0];i<8;i++){
+			if(board[i][position[1]].contains("K"))
+				return true;
+			else if(!board[i][position[1]].equals("  "))
+				break;
+		}
+		//top
+		for(int i=position[0];i>=0;i--){
+			if(board[i][position[1]].contains("K"))
+				return true;
+			else if(!board[i][position[1]].equals("  "))
+				break;
+		}
+		//right
+		for(int i=position[1];i<8;i++){
+			if(board[position[0]][i].contains("K"))
+				return true;
+			else if(!board[position[0]][i].equals("  "))
+				break;
+		}
+		//left
+		for(int i=position[1];i>=0;i--){
+			if(board[position[0]][i].contains("K"))
+				return true;
+			else if(!board[position[0]][i].equals("  "))
+				break;
+		}
+		return false;
+	}
+	//checking if player is in check
+	public static boolean isInCheck(String[][] board,String player){
+		boolean inCheck=false;
+		for(int row=0;row<8;row++){
+			for(int col=0;col<8;col++){
+				if(board[row][col].contains(player)){
+					String piece=""+board[row][col].charAt(0);
+					int[] position ={row,col};
+					switch (piece) {
+						case "P":
+								if(pawnCheck(board, position, player)){
+									System.out.println("Pawn");
+									return true;
+								}
+								break;
+						case "R":
+								if(rookCheck(board, position, player)){
+									System.out.println("rook");
+									return true;
+								}
+								break;
+					}
+
+				}
+			}
+		}
 		return false;
 	}
 }
