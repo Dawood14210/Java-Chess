@@ -3,21 +3,18 @@ import java.util.*;
 public class Main{
 	public static void main(String[] args){
 		Scanner in=new Scanner(System.in);
-		String[][] board={{"R1","H1","B1","Q1","K1","B1","H1","R1"},
+		String[][] board={{"R1","H1","B1","Q1","  ","B1","H1","R1"},
 						  {"P1","P1","P1","P1","P1","P1","P1","P1"},
-						  {"  ","  ","  ","  ","  ","  ","  ","  "},
-						  {"  ","  ","  ","  ","  ","  ","H1","  "},
-						  {"  ","  ","  ","  ","  ","K2","  ","  "},
+						  {"  ","  ","  ","  ","K1","  ","  ","  "},
+						  {"  ","  ","  ","  ","  ","  ","P2","  "},
+						  {"  ","  ","  ","  ","K2","  ","  ","  "},
 						  {"  ","  ","  ","  ","  ","  ","  ","  "},
 						  {"P2","P2","P2","P2","P2","P2","P2","P2"},
-						  {"R2","H2","B2","Q2","  ","B2","H2","R2"}};
+						  {"R2","H2","B2","Q2","K2","B2","H2","R2"}};
 		printBoard(board);
-
 		String selectedPiece="";
 
 		while (true) {
-			if(isInCheck(board, "1"))
-				System.out.println("Incheck");
 			boolean exitLoopPlayer1=false;
 			boolean exitLoopPlayer2=false;
 			System.out.println("Q to quit");
@@ -27,6 +24,8 @@ public class Main{
 			while (!exitLoopPlayer1){
 				int[] player1MoveBefore;
 				int[] player1MoveAfter;
+				if(isInCheck(board, "2"))
+					System.out.println("You are in Check");
 				//Selecting piece to move
 				while(true){
 					System.out.print("Select Piece to Move Player1: ");
@@ -67,10 +66,12 @@ public class Main{
 			while (!exitLoopPlayer2){
 				int[] player2MoveBefore;
 				int[] player2MoveAfter;
+				if(isInCheck(board, "1"))
+					System.out.println("You are in Check");
 				//Selecting piece to move
 				while(true){
 					System.out.print("Select Piece to Move Player2: ");
-					String player2Before=in.next();
+					String player2Before=in.next().toLowerCase();
 					if(isMoveValidBefore(player2Before, board,"2")){
 						player2MoveBefore=moveInterpretor(player2Before);
 						if(board[player2MoveBefore[1]][player2MoveBefore[0]].equals("  "))
@@ -87,7 +88,7 @@ public class Main{
 				//Where to move the piece
 				while (true) {
 					System.out.print("Enter Move Player2(-99 to select piece again):");
-					String player2After=in.next();
+					String player2After=in.next().toLowerCase();
 					if(player2After.equals("-99")){
 						board[player2MoveBefore[1]][player2MoveBefore[0]]=selectedPiece;
 						break;
@@ -151,10 +152,19 @@ public class Main{
 	}
 
 	public static boolean isMoveValidAfter(String moveString,String[][] board,String player,int[] moveBefore, String selectedPiece){
+		boolean isValid=false;
+		//copying the board
+		String[][] copy = new String[board.length][];
+		for(int i=0;i<8;i++){
+			copy[i]=Arrays.copyOf(board[i],board[i].length);
+		}
+		int[] move=moveInterpretor(moveString);
+		copy[move[1]][move[0]]=selectedPiece;
+		
 		if(moveString.length()!=2){
 			return false;
 		}
-		int[] move=moveInterpretor(moveString);
+		
 		if(board[move[1]][move[0]].contains(player) || board[move[1]][move[0]].contains("K")){
 			return false;
 		}
@@ -162,22 +172,39 @@ public class Main{
 			selectedPiece=""+selectedPiece.charAt(0);
 			switch (selectedPiece) {
 				case "P":
-					return pawnMoves(board, move,moveBefore,player);
+					isValid = pawnMoves(board, move,moveBefore,player);
+					break;
 				case "R":
-					return rookMoves(board, move, moveBefore, player);
+					isValid = rookMoves(board, move, moveBefore, player);
+					break;
 				case "B":
-					return bishopMoves(board, move, moveBefore, player);
+					isValid = bishopMoves(board, move, moveBefore, player);
+					break;
 				case "K":
-					return kingMoves(board, move, moveBefore, player);
+					isValid = kingMoves(board, move, moveBefore, player);
+					break;
 				case "Q":
-					return queenMoves(board, move, moveBefore, player);
+					isValid = queenMoves(board, move, moveBefore, player);
+					break;
 				case "H":
-					return knightMoves(board, move, moveBefore, player);
-				default:
-					return false;
+					isValid = knightMoves(board, move, moveBefore, player);
+					break;
 			}
 		}
 		else
+			return false;
+		if(isValid){
+			String opponent="1";
+			if(player.equals("1"))
+				opponent="2";
+			if(!isInCheck(copy, opponent)){
+				return true;
+			}
+			else{
+				System.out.println("Your King is in check.");
+				return false;
+			}
+		}
 			return false;
 		
 	}
@@ -298,6 +325,8 @@ public class Main{
 				if(board[i][move[0]].equals("  ")){
 					if(move[1]==i)
 						return true;
+					if(!board[i][move[0]].equals("  "))
+						break;
 				}
 				else{
 					if(move[1]==i && !board[i][move[0]].contains(player)){
@@ -310,6 +339,8 @@ public class Main{
 				if(board[i][move[0]].equals("  ")){
 					if(move[1]==i)
 						return true;
+					if(!board[i][move[0]].equals("  "))
+						break;
 				}
 				else{
 					if(move[1]==i && !board[i][move[0]].contains(player)){
@@ -323,6 +354,8 @@ public class Main{
 				if(board[move[1]][i].equals("  ")){
 					if(move[0]==i)
 						return true;
+					if(!board[move[1]][i].equals("  "))
+						break;
 				}
 				else{
 					if(move[0]==i && !board[move[1]][i].contains(player)){
@@ -336,6 +369,8 @@ public class Main{
 				if(board[move[1]][i].equals("  ")){
 					if(move[0]==i)
 						return true;
+					if(!board[move[1]][i].equals("  "))
+						break;
 				}
 				else{
 					if(move[0]==i && !board[move[1]][i].contains(player)){
@@ -350,16 +385,18 @@ public class Main{
 	//bishop
 	public static boolean bishopMoves(String[][] board,int[] move,int[] moveBefore,String player){
 		//lower right side
-		for(int i=0;i<8;i++){
+		for(int i=1;i<8;i++){
 			if(moveBefore[0]+i<8 && moveBefore[1]+i<8){
 				if(board[moveBefore[1]+i][moveBefore[0]+i].equals("  ")){
 					if(move[1]==moveBefore[1]+i && move[0]==moveBefore[0]+i)
 						return true;
+
 				}
 				else{
 					if(move[1]==moveBefore[1]+i && move[0]==moveBefore[0]+i && !board[i][move[0]].contains(player)){
 						return true;
 					}
+					break;
 				}
 			}
 		}
@@ -374,6 +411,7 @@ public class Main{
 					if(move[1]==moveBefore[1]+i && move[0]==moveBefore[0]-i && !board[i][move[0]].contains(player)){
 						return true;
 					}
+					break;
 				}
 			}
 		}
@@ -389,6 +427,7 @@ public class Main{
 						if(move[1]==moveBefore[1]-i && move[0]==moveBefore[0]+i && !board[i][move[0]].contains(player)){
 							return true;
 						}
+						break;
 					}
 				}
 			}
@@ -404,6 +443,7 @@ public class Main{
 						if(move[1]==moveBefore[1]-i && move[0]==moveBefore[0]-i && !board[i][move[0]].contains(player)){
 							return true;
 						}
+						break;
 					}
 				}
 			}
@@ -412,23 +452,24 @@ public class Main{
 
 	//King moves
 	public static boolean kingMoves(String[][] board,int[] move,int[] moveBefore,String player){
-		if(!board[move[1]][move[0]].contains(player) && move[0]==moveBefore[0]+1 || move[0]==moveBefore[0]-1 || move[1]==moveBefore[1]+1 || move[1]==moveBefore[1]-1 )
-			return true;
+		if(!board[move[1]][move[0]].contains(player)){
+			if(move[0]==moveBefore[0]+1 || move[0]==moveBefore[0]-1 || move[0]==moveBefore[0]){
+				if(move[1]==moveBefore[1]+1 || move[1]==moveBefore[1]-1 || move[1]==moveBefore[1])
+					return true;
+			}
+		}
 
 		return false;
 	}
 	//Queen Moves
 	public static boolean queenMoves(String[][] board,int[] move,int[] moveBefore,String player){
 		if(rookMoves(board, move, moveBefore, player)){
-			System.out.println(-1);
 			return true;
 		}
 		else if(bishopMoves(board, move, moveBefore, player)){
-			System.out.println(-2);
 			return true;
 		}
 		else if(kingMoves(board, move, moveBefore, player)){
-			System.out.println(-3);
 			return true;
 		}
 
@@ -563,7 +604,7 @@ public class Main{
 			return true;
 		if(position[0]+1<8 && position[1]+2<8 && board[position[0]+1][position[1]+2].contains("K"+opponent))
 			return true;
-		if(position[0]-2>=0 && position[1]+2<8 && board[position[0]-1][position[1]+2].contains("K"+opponent))
+		if(position[0]-1>=0 && position[1]+2<8 && board[position[0]-1][position[1]+2].contains("K"+opponent))
 			return true;
 		if(position[0]-2>=0 && position[1]+1<8 && board[position[0]-2][position[1]+1].contains("K"+opponent))
 			return true;
@@ -576,6 +617,27 @@ public class Main{
 		if(position[0]+2<8 && position[1]-1>=0 && board[position[0]+2][position[1]-1].contains("K"+opponent))
 			return true;
 
+		return false;
+	}
+	//King check
+	public static boolean kingCheck(String[][] board,int[] position,String opponent){
+		if(position[0]+1<8 && board[position[0]+1][position[1]].contains("K"+opponent))
+			return true;
+		if(position[0]+1<8 && position[1]+1<8 && board[position[0]+1][position[1]+1].contains("K"+opponent))
+			return true;
+		if(position[0]+1<8 && position[1]-1>=0 && board[position[0]+1][position[1]-1].contains("K"+opponent))
+			return true;
+		if(position[1]+1<8 && board[position[0]][position[1]+1].contains("K"+opponent))
+			return true;
+		if(position[1]-1>=0 && board[position[0]][position[1]-1].contains("K"+opponent))
+			return true;
+		if(position[0]-1>=0 && board[position[0]-1][position[1]].contains("K"+opponent))
+			return true;
+		if(position[0]-1>=0 && position[1]-1>=0 && board[position[0]-1][position[1]-1].contains("K"+opponent))
+			return true;
+		if(position[0]-1>=0 && position[1]+1<8 && board[position[0]-1][position[1]+1].contains("K"+opponent))
+			return true;
+		
 		return false;
 	}
 	//checking if player is in check
@@ -591,36 +653,35 @@ public class Main{
 					switch (piece) {
 						case "P":
 								if(pawnCheck(board, position, opponent)){
-									System.out.println("Pawn");
 									return true;
 								}
 								break;
 						case "R":
 								if(rookCheck(board, position, opponent)){
-									System.out.println("rook");
 									return true;
 								}
 								break;
 						case "B":
 								if(bishopCheck(board, position, opponent)){
-									System.out.println("bishop");
 									return true;
 								}
 								break;
 						case "Q":
 								if(queenCheck(board, position, opponent)){
-									System.out.println("Queen");
 									return true;
 								}
 								break;
 						case "H":
 								if(knightCheck(board, position, opponent)){
-									System.out.println("Knight");
+									return true;
+								}
+								break;
+						case "K":
+								if(kingCheck(board, position, opponent)){
 									return true;
 								}
 								break;
 					}
-
 				}
 			}
 		}
