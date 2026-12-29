@@ -5,12 +5,12 @@ public class Main{
 	public static void main(String[] args){
 		Scanner in=new Scanner(System.in);
 		String[][] board={{"R1","H1","B1","Q1","K1","B1","H1","R1"},
-						  {"P1","P1","P1","P1","P1","P1","P1","P1"},
+						  {"P1","P1","P1","P1","  ","P1","  ","P1"},
+						  {"  ","  ","  ","  ","  ","K2","  ","  "},
 						  {"  ","  ","  ","  ","  ","  ","  ","  "},
+						  {"  ","  ","  ","  ","  ","  ","  ","B1"},
 						  {"  ","  ","  ","  ","  ","  ","  ","  "},
-						  {"  ","  ","  ","  ","K2","  ","  ","  "},
-						  {"  ","  ","  ","  ","  ","  ","  ","  "},
-						  {"P2","P2","P2","P2","P2","P2","P2","P2"},
+						  {"P2","P2","P2","  ","P2","  ","P2","P2"},
 						  {"R2","H2","B2","Q2","  ","B2","H2","R2"}};
 		printBoard(board);
 
@@ -463,7 +463,7 @@ public class Main{
 		int playerSign=-1;
 		if(player=="1")
 			playerSign=1;
-		System.out.println(Arrays.toString(position));
+
 		if(position[1]!=0 && position[1]!=7 && (board[position[0]+playerSign][position[1]+playerSign].contains("K") || board[position[0]+playerSign][position[1]-playerSign].contains("K")))
 			return true;
 		else if(position[1]==0 && playerSign==1 && board[position[0]+1][position[1]+1].contains("K"))
@@ -509,9 +509,49 @@ public class Main{
 		}
 		return false;
 	}
+	//Bishop check
+	public static boolean bishopCheck(String[][] board,int[] position,String player){
+		//bottom right
+		for(int i=1;i<8;i++){
+			if(position[0]+i<8 && position[1]+i<8){
+				if(board[position[0]+i][position[1]+i].contains("K"))
+					return true;
+				else if(!board[position[0]+i][position[1]+i].equals("  "))
+					break;
+			}
+		}
+		//bottom left
+		for(int i=1;i<8;i++){
+			if(position[0]+i<8 && position[1]-i>=0){
+				if(board[position[0]+i][position[1]-i].contains("K"))
+					return true;
+				else if(!board[position[0]+i][position[1]-i].equals("  "))
+					break;
+			}
+		}
+		//top right
+		for(int i=1;i<8;i++){
+			if(position[0]-i>=0 && position[1]+i<8){
+				if(board[position[0]-i][position[1]+i].contains("K"))
+					return true;
+				else if(!board[position[0]-i][position[1]+i].equals("  "))
+					break;
+			}
+		}
+		//top left
+		for(int i=1;i<8;i++){
+			if(position[0]-i>=0 && position[1]-i>=0){
+				if(board[position[0]-i][position[1]-i].contains("K"))
+					return true;
+				else if(!board[position[0]-i][position[1]-i].equals("  "))
+					break;
+			}
+		}
+
+		return false;
+	}
 	//checking if player is in check
 	public static boolean isInCheck(String[][] board,String player){
-		boolean inCheck=false;
 		for(int row=0;row<8;row++){
 			for(int col=0;col<8;col++){
 				if(board[row][col].contains(player)){
@@ -527,6 +567,12 @@ public class Main{
 						case "R":
 								if(rookCheck(board, position, player)){
 									System.out.println("rook");
+									return true;
+								}
+								break;
+						case "B":
+								if(bishopCheck(board, position, player)){
+									System.out.println("bishop");
 									return true;
 								}
 								break;
