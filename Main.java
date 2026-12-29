@@ -1,16 +1,15 @@
-import java.lang.classfile.PseudoInstruction;
 import java.util.*;
 
 public class Main{
 	public static void main(String[] args){
 		Scanner in=new Scanner(System.in);
 		String[][] board={{"R1","H1","B1","Q1","K1","B1","H1","R1"},
-						  {"P1","P1","P1","P1","  ","P1","  ","P1"},
+						  {"P1","P1","P1","P1","P1","P1","P1","P1"},
+						  {"  ","  ","  ","  ","  ","  ","  ","  "},
+						  {"  ","  ","  ","  ","  ","  ","H1","  "},
 						  {"  ","  ","  ","  ","  ","K2","  ","  "},
 						  {"  ","  ","  ","  ","  ","  ","  ","  "},
-						  {"  ","  ","  ","  ","  ","  ","  ","B1"},
-						  {"  ","  ","  ","  ","  ","  ","  ","  "},
-						  {"P2","P2","P2","  ","P2","  ","P2","P2"},
+						  {"P2","P2","P2","P2","P2","P2","P2","P2"},
 						  {"R2","H2","B2","Q2","  ","B2","H2","R2"}};
 		printBoard(board);
 
@@ -459,50 +458,49 @@ public class Main{
 		return false;
 	}
 	//pawn Check
-	public static boolean pawnCheck(String[][] board,int[] position,String player){
-		int playerSign=-1;
-		if(player=="1")
-			playerSign=1;
-
-		if(position[1]!=0 && position[1]!=7 && (board[position[0]+playerSign][position[1]+playerSign].contains("K") || board[position[0]+playerSign][position[1]-playerSign].contains("K")))
+	public static boolean pawnCheck(String[][] board,int[] position,String opponent){
+		int playerSign=1;
+		if(opponent=="1")
+			playerSign=-1;
+		if(position[1]!=0 && position[1]!=7 && (board[position[0]+playerSign][position[1]+playerSign].contains("K"+opponent) || board[position[0]+playerSign][position[1]-playerSign].contains("K"+opponent)))
 			return true;
-		else if(position[1]==0 && playerSign==1 && board[position[0]+1][position[1]+1].contains("K"))
+		else if(position[1]==0 && playerSign==1 && board[position[0]+1][position[1]+1].contains("K"+opponent))
 			return true;
-		else if(position[1]==0 && playerSign==-1 && board[position[0]-1][position[1]+1].contains("K"))
+		else if(position[1]==0 && playerSign==-1 && board[position[0]-1][position[1]+1].contains("K"+opponent))
 			return true;
-		else if(position[1]==7 && playerSign==1 && board[position[0]+1][position[1]-1].contains("K"))
+		else if(position[1]==7 && playerSign==1 && board[position[0]+1][position[1]-1].contains("K"+opponent))
 			return true;
-		else if(position[1]==7 && playerSign==-1 && board[position[0]-1][position[1]-1].contains("K"))
+		else if(position[1]==7 && playerSign==-1 && board[position[0]-1][position[1]-1].contains("K"+opponent))
 			return true;
 		else
 			return false;
 	}
 	//rook Check
-	public static boolean rookCheck(String[][] board,int[] position,String player){
+	public static boolean rookCheck(String[][] board,int[] position,String opponent){
 		//bottom
-		for(int i=position[0];i<8;i++){
-			if(board[i][position[1]].contains("K"))
+		for(int i=position[0]+1;i<8;i++){
+			if(board[i][position[1]].contains("K"+opponent))
 				return true;
 			else if(!board[i][position[1]].equals("  "))
 				break;
 		}
 		//top
-		for(int i=position[0];i>=0;i--){
-			if(board[i][position[1]].contains("K"))
+		for(int i=position[0]-1;i>=0;i--){
+			if(board[i][position[1]].contains("K"+opponent))
 				return true;
 			else if(!board[i][position[1]].equals("  "))
 				break;
 		}
 		//right
-		for(int i=position[1];i<8;i++){
-			if(board[position[0]][i].contains("K"))
+		for(int i=position[1]+1;i<8;i++){
+			if(board[position[0]][i].contains("K"+opponent))
 				return true;
 			else if(!board[position[0]][i].equals("  "))
 				break;
 		}
 		//left
-		for(int i=position[1];i>=0;i--){
-			if(board[position[0]][i].contains("K"))
+		for(int i=position[1]-1;i>=0;i--){
+			if(board[position[0]][i].contains("K"+opponent))
 				return true;
 			else if(!board[position[0]][i].equals("  "))
 				break;
@@ -510,11 +508,11 @@ public class Main{
 		return false;
 	}
 	//Bishop check
-	public static boolean bishopCheck(String[][] board,int[] position,String player){
+	public static boolean bishopCheck(String[][] board,int[] position,String opponent){
 		//bottom right
 		for(int i=1;i<8;i++){
 			if(position[0]+i<8 && position[1]+i<8){
-				if(board[position[0]+i][position[1]+i].contains("K"))
+				if(board[position[0]+i][position[1]+i].contains("K"+opponent))
 					return true;
 				else if(!board[position[0]+i][position[1]+i].equals("  "))
 					break;
@@ -523,7 +521,7 @@ public class Main{
 		//bottom left
 		for(int i=1;i<8;i++){
 			if(position[0]+i<8 && position[1]-i>=0){
-				if(board[position[0]+i][position[1]-i].contains("K"))
+				if(board[position[0]+i][position[1]-i].contains("K"+opponent))
 					return true;
 				else if(!board[position[0]+i][position[1]-i].equals("  "))
 					break;
@@ -532,7 +530,7 @@ public class Main{
 		//top right
 		for(int i=1;i<8;i++){
 			if(position[0]-i>=0 && position[1]+i<8){
-				if(board[position[0]-i][position[1]+i].contains("K"))
+				if(board[position[0]-i][position[1]+i].contains("K"+opponent))
 					return true;
 				else if(!board[position[0]-i][position[1]+i].equals("  "))
 					break;
@@ -541,12 +539,42 @@ public class Main{
 		//top left
 		for(int i=1;i<8;i++){
 			if(position[0]-i>=0 && position[1]-i>=0){
-				if(board[position[0]-i][position[1]-i].contains("K"))
+				if(board[position[0]-i][position[1]-i].contains("K"+opponent))
 					return true;
 				else if(!board[position[0]-i][position[1]-i].equals("  "))
 					break;
 			}
 		}
+
+		return false;
+	}
+	//Queen check
+	public static boolean queenCheck(String[][] board,int[] position,String opponent){
+		if(rookCheck(board, position, opponent) || bishopCheck(board, position, opponent))
+			return true;
+
+		return false;
+		
+	}
+	//knight Check
+	public static boolean knightCheck(String[][] board,int[] position,String opponent){
+
+		if(position[0]+2<8 && position[1]+1<8 && board[position[0]+2][position[1]+1].contains("K"+opponent))
+			return true;
+		if(position[0]+1<8 && position[1]+2<8 && board[position[0]+1][position[1]+2].contains("K"+opponent))
+			return true;
+		if(position[0]-2>=0 && position[1]+2<8 && board[position[0]-1][position[1]+2].contains("K"+opponent))
+			return true;
+		if(position[0]-2>=0 && position[1]+1<8 && board[position[0]-2][position[1]+1].contains("K"+opponent))
+			return true;
+		if(position[0]-2>=0 && position[1]-1>=0 && board[position[0]-2][position[1]-1].contains("K"+opponent))
+			return true;
+		if(position[0]-1>=0 && position[1]-2>=0 && board[position[0]-1][position[1]-2].contains("K"+opponent))
+			return true;
+		if(position[0]+1<8 && position[1]-2>=0 && board[position[0]+1][position[1]-2].contains("K"+opponent))
+			return true;
+		if(position[0]+2<8 && position[1]-1>=0 && board[position[0]+2][position[1]-1].contains("K"+opponent))
+			return true;
 
 		return false;
 	}
@@ -557,22 +585,37 @@ public class Main{
 				if(board[row][col].contains(player)){
 					String piece=""+board[row][col].charAt(0);
 					int[] position ={row,col};
+					String opponent="1";
+					if(player=="1")
+						opponent="2";
 					switch (piece) {
 						case "P":
-								if(pawnCheck(board, position, player)){
+								if(pawnCheck(board, position, opponent)){
 									System.out.println("Pawn");
 									return true;
 								}
 								break;
 						case "R":
-								if(rookCheck(board, position, player)){
+								if(rookCheck(board, position, opponent)){
 									System.out.println("rook");
 									return true;
 								}
 								break;
 						case "B":
-								if(bishopCheck(board, position, player)){
+								if(bishopCheck(board, position, opponent)){
 									System.out.println("bishop");
+									return true;
+								}
+								break;
+						case "Q":
+								if(queenCheck(board, position, opponent)){
+									System.out.println("Queen");
+									return true;
+								}
+								break;
+						case "H":
+								if(knightCheck(board, position, opponent)){
+									System.out.println("Knight");
 									return true;
 								}
 								break;
